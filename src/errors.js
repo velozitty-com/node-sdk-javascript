@@ -63,13 +63,13 @@ export class ProcessError extends NodeError {
    *
    * @param {string} message - Lowercase technical description
    * @param {Object} [options={}] - Error options
-   * @param {number|null} [options.exitCode] - Observed exit code
+   * @param {number|null} [options.exit_code] - Observed exit code
    * @param {string} [options.stderr] - Captured error output
    */
-  constructor(message, { exitCode = null, stderr = '' } = {}) {
+  constructor(message, { exit_code = null, stderr = '' } = {}) {
     super(message, { code: 'PROCESS_ERROR' })
     this.name = 'ProcessError'
-    this.exitCode = exitCode
+    this.exit_code = exit_code
     this.stderr = stderr
   }
 

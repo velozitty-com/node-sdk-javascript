@@ -1,5 +1,5 @@
 /**
- * Type declarations for `@cloudflare-nodes/node-sdk`.
+ * Type declarations for `@velozitty/node-sdk`.
  *
  * @see docs/02-sdk-api.md
  */
@@ -24,27 +24,27 @@ export interface RouteEndpoint {
 }
 
 export interface StartOptions {
-  edgeUrl?: string
+  edge_url?: string
   domain?: string
   module: string
   upstream: string
   routes: RouteEndpoint[]
   name?: string
   subdomain?: string
-  listenPort?: number
-  listenHost?: string
-  egressPort?: number
-  egressBindHost?: string
-  drainTimeout?: number
+  listen_port?: number
+  listen_host?: string
+  egress_port?: number
+  egress_bind_host?: string
+  drain_timeout?: number
   grant?: string
   root?: string
-  runtimeRoot?: string
+  runtime_root?: string
   config?: string
   aliases?: string[]
   addresses?: string[]
-  allowedHosts?: string[]
+  allowed_hosts?: string[]
   provider?: { type: string; id: string; metadata?: Record<string, unknown> }
-  drainOnStart?: boolean
+  drain_on_start?: boolean
 }
 
 export interface NodeRecord {
@@ -72,8 +72,8 @@ export interface StopReceipt {
 }
 
 export interface EnrollmentReceipt {
-  nodeId: string
-  grantPath: string
+  node_id: string
+  grant_path: string
 }
 
 export interface NodeEvent {
@@ -83,9 +83,9 @@ export interface NodeEvent {
 
 export interface ExecutionOverrides {
   binary?: string
-  readyTimeout?: number
+  ready_timeout?: number
   timeout?: number
-  spawnImpl?: unknown
+  spawn_impl?: unknown
 }
 
 export interface NodeErrorLike {
@@ -112,7 +112,7 @@ export class Node {
 }
 
 export class ProcessRunner {
-  constructor(options: { command: string; args: string[]; env?: NodeJS.ProcessEnv; spawnImpl?: unknown })
+  constructor(options: { command: string; args: string[]; env?: NodeJS.ProcessEnv; spawn_impl?: unknown })
   start(): ProcessRunner
   onRecord(listener: (record: Record<string, unknown>) => void): () => void
   signal(signal: string): boolean
@@ -128,7 +128,7 @@ export class NodeError extends Error implements NodeErrorLike {
 
 export class ValidationError extends NodeError {}
 export class ProcessError extends NodeError {
-  readonly exitCode: number | null
+  readonly exit_code: number | null
   readonly stderr: string
 }
 export class AdmissionError extends NodeError {}
@@ -137,4 +137,4 @@ export function resolveBinary(env?: NodeJS.ProcessEnv): string
 export function toArgs(command: string, options?: Record<string, unknown>): string[]
 export function validateStartOptions(options: StartOptions): void
 
-export * from '@cloudflare-nodes/node-cli'
+export * from '@velozitty/node-cli'

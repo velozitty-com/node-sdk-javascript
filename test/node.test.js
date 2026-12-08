@@ -7,7 +7,7 @@ import { AdmissionError } from '../src/errors.js'
 import { createFakeSpawn } from './helpers/fake-child.js'
 
 const OPTIONS = {
-  edgeUrl: 'https://edge.example.com',
+  edge_url: 'https://edge.example.com',
   module: 'checkout',
   upstream: 'http://127.0.0.1:3000',
   routes: [{ path: '/api/ping', methods: ['GET'], access: { public: true } }]
@@ -21,14 +21,14 @@ const READY = [
 
 describe('Process runner', () => {
   it('parses events, records, and failures from the NDJSON stream', async () => {
-    const { spawnImpl, children } = createFakeSpawn(() => [
+    const { spawn_impl, children } = createFakeSpawn(() => [
       { success: true, data: { event: 'node.registered', node_id: 'nod.1' } },
       { success: true, data: { node_id: 'nod.1' } },
       { success: false, error: 'registration rejected' },
       { exit: 5 }
     ])
 
-    const runner = new ProcessRunner({ command: 'cloudflare-node', args: ['init', '--json'], spawnImpl }).start()
+    const runner = new ProcessRunner({ command: 'node-cli', args: ['init', '--json'], spawn_impl }).start()
     const seen = []
     runner.onRecord(record => seen.push(record.type))
 
@@ -43,20 +43,20 @@ describe('Process runner', () => {
 
 describe('Node controller', () => {
   it('spawns a daemon and resolves on the terminal record', async () => {
-    const { spawnImpl } = createFakeSpawn(() => READY)
-    const node = await Node.spawn(OPTIONS, { binary: 'cloudflare-node', spawnImpl })
+    const { spawn_impl } = createFakeSpawn(() => READY)
+    const node = await Node.spawn(OPTIONS, { binary: 'node-cli', spawn_impl })
 
     assert.equal(node.record.status, 'ONLINE')
     assert.deepEqual(await node.waitForEvent('node.listening'), { event: 'node.listening', listen_port: 8080 })
   })
 
   it('classifies admission rejections', async () => {
-    const { spawnImpl } = createFakeSpawn(() => [
+    const { spawn_impl } = createFakeSpawn(() => [
       { success: false, error: 'registration rejected: invalid or unknown node grant' },
       { exit: 5 }
     ])
 
-    await assert.rejects(() => Node.spawn(OPTIONS, { spawnImpl, readyTimeout: 2000 }), AdmissionError)
+    await assert.rejects(() => Node.spawn(OPTIONS, { spawn_impl, ready_timeout: 2000 }), AdmissionError)
   })
 
   it('rejects malformed options before spawning', async () => {
@@ -64,11 +64,11 @@ describe('Node controller', () => {
   })
 
   it('executes administrative commands against the same binary', async () => {
-    const { spawnImpl, children } = createFakeSpawn(args => args[0] === 'init'
+    const { spawn_impl, children } = createFakeSpawn(args => args[0] === 'init'
       ? READY
       : [{ success: true, data: { drained: true, status: 'offline' } }, { exit: 0 }])
 
-    const node = await Node.spawn(OPTIONS, { binary: 'cloudflare-node', spawnImpl })
+    const node = await Node.spawn(OPTIONS, { binary: 'node-cli', spawn_impl })
     const receipt = await node.drain({ timeout: 1000 })
 
     assert.deepEqual(receipt, { drained: true, status: 'offline' })
@@ -77,8 +77,8 @@ describe('Node controller', () => {
   })
 
   it('streams events through an async iterator', async () => {
-    const { spawnImpl } = createFakeSpawn(() => READY)
-    const node = await Node.spawn(OPTIONS, { spawnImpl })
+    const { spawn_impl } = createFakeSpawn(() => READY)
+    const node = await Node.spawn(OPTIONS, { spawn_impl })
     const names = []
 
     for await (const event of node.events()) {

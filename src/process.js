@@ -1,6 +1,6 @@
 /**
  * CLI process runner.
- * Spawns the `cloudflare-node` binary, parses its NDJSON stream, and exposes exit status.
+ * Spawns the `node-cli` binary, parses its NDJSON stream, and exposes exit status.
  * The implementation is injectable so the SDK is verifiable without a live cluster.
  *
  * @see docs/03-execution-and-streaming.md
@@ -23,24 +23,24 @@ export class ProcessRunner {
    * @param {string} options.command - Executable path or name
    * @param {string[]} options.args - Argument vector
    * @param {Object} [options.env=process.env] - Environment
-   * @param {Function} [options.spawnImpl] - Spawn implementation override
+   * @param {Function} [options.spawn_impl] - Spawn implementation override
    */
-  constructor({ command, args, env = process.env, spawnImpl = nodeSpawn } = {}) {
+  constructor({ command, args, env = process.env, spawn_impl = nodeSpawn } = {}) {
     // Verifications
     if (typeof command !== 'string' || command.length === 0) {
       throw new TypeError('command must be a non-empty string')
     } else if (!Array.isArray(args)) {
       throw new TypeError('args must be an array of strings')
-    } else if (typeof spawnImpl !== 'function') {
-      throw new TypeError('spawnImpl must be a function')
+    } else if (typeof spawn_impl !== 'function') {
+      throw new TypeError('spawn_impl must be a function')
     }
 
     this.command = command
     this.args = args
     this.env = env
-    this.spawnImpl = spawnImpl
+    this.spawn_impl = spawn_impl
     this.child = null
-    this.exitCode = null
+    this.exit_code = null
     this.stderr = ''
     this.buffer = ''
     this.listeners = new Set()
@@ -54,7 +54,7 @@ export class ProcessRunner {
    * @returns {ProcessRunner} This runner
    */
   start() {
-    this.child = this.spawnImpl(this.command, this.args, {
+    this.child = this.spawn_impl(this.command, this.args, {
       env: this.env,
       stdio: ['ignore', 'pipe', 'pipe']
     })
@@ -68,14 +68,14 @@ export class ProcessRunner {
     })
     this.child.on('exit', code => {
       this.flush()
-      this.exitCode = code
+      this.exit_code = code
       this.emit({ type: 'exit', code })
     })
     this.child.on('error', err => {
       this.emit({ type: 'failure', error: err })
 
-      if (this.exitCode === null) {
-        this.exitCode = null
+      if (this.exit_code === null) {
+        this.exit_code = null
         this.emit({ type: 'exit', code: null })
       }
     })
@@ -106,7 +106,7 @@ export class ProcessRunner {
    * @returns {boolean} True when a live child accepted the signal
    */
   signal(signal) {
-    if (this.child === null || this.exitCode !== null) {
+    if (this.child === null || this.exit_code !== null) {
       return false
     }
 
@@ -119,8 +119,8 @@ export class ProcessRunner {
    * @returns {Promise<{code: number|null, stderr: string}>} Exit receipt
    */
   async wait() {
-    if (this.exitCode !== null) {
-      return { code: this.exitCode, stderr: this.stderr }
+    if (this.exit_code !== null) {
+      return { code: this.exit_code, stderr: this.stderr }
     }
 
     return new Promise(resolve => {
@@ -141,7 +141,7 @@ export class ProcessRunner {
    */
   failure(context) {
     const detail = this.stderr.trim().length > 0 ? ': ' + this.stderr.trim() : ''
-    return new ProcessError(context + detail, { exitCode: this.exitCode, stderr: this.stderr })
+    return new ProcessError(context + detail, { exit_code: this.exit_code, stderr: this.stderr })
   }
 
   // Private Methods

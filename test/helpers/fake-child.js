@@ -37,12 +37,12 @@ export class FakeChild extends EventEmitter {
 
 export function createFakeSpawn(script) {
   const children = []
-  const spawnImpl = (command, args, options) => {
+  const spawn_impl = (command, args, options) => {
     const child = new FakeChild(script(args))
     children.push({ command, args, options, child })
     setImmediate(() => child.emitLines())
     return child
   }
 
-  return { spawnImpl, children }
+  return { spawn_impl, children }
 }

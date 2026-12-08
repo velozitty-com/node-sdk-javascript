@@ -12,7 +12,7 @@ sequenceDiagram
     participant App as Application
     participant Sdk as Node
     participant Runner as ProcessRunner
-    participant Cli as cloudflare-node
+    participant Cli as node-cli
 
     App->>Sdk: Node.spawn(options)
     Sdk->>Runner: start init --json
@@ -44,7 +44,7 @@ Operations other than `stop()` do not mutate the owned process: `drain`, `notify
 | :--- | :--- | :--- |
 | `spawn` | `(options, overrides?)` | `Node` once the terminal record arrives |
 | `attach` | `({ binary? })` | `Node` carrying the observed record |
-| `enroll` | `(options, overrides?)` | `{ nodeId, grantPath }` |
+| `enroll` | `(options, overrides?)` | `{ node_id, grant_path }` |
 
 `spawn` validates options before any process exists. A readiness timeout or an early exit terminates the child and rejects, so no orphan daemon survives a failed start.
 
@@ -74,7 +74,7 @@ Operations other than `stop()` do not mutate the owned process: `drain`, `notify
 | `ProcessError` | `PROCESS_ERROR` | Non-zero exit, unparsable readiness, missing binary, timeout |
 | `AdmissionError` | `ADMISSION_REJECTED` | Registration refused or enrollment rejected |
 
-Every error carries `code`, and `ProcessError` additionally carries `exitCode` and the captured `stderr`. Classification inspects the CLI message only for admission patterns; all other failures preserve their type.
+Every error carries `code`, and `ProcessError` additionally carries `exit_code` and the captured `stderr`. Classification inspects the CLI message only for admission patterns; all other failures preserve their type.
 
 ---
 

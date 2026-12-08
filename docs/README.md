@@ -1,6 +1,6 @@
 # Node SDK
 
-This documentation suite specifies `@cloudflare-nodes/node-sdk`, the programmatic control surface for the compute node sidecar. The SDK drives the `cloudflare-node` binary, streams its lifecycle events, and exposes the administrative operations as awaited promises.
+This documentation suite specifies `@velozitty/node-sdk`, the programmatic control surface for the compute node sidecar. The SDK drives the `node-cli` binary, streams its lifecycle events, and exposes the administrative operations as awaited promises.
 
 ---
 

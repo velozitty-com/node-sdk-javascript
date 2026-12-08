@@ -29,18 +29,18 @@ export class Node {
    * @param {Object} options - Start options
    * @param {Object} [overrides={}] - Execution overrides
    * @param {string} [overrides.binary] - Executable path
-   * @param {number} [overrides.readyTimeout] - Readiness deadline in milliseconds
-   * @param {Function} [overrides.spawnImpl] - Spawn implementation
+   * @param {number} [overrides.ready_timeout] - Readiness deadline in milliseconds
+   * @param {Function} [overrides.spawn_impl] - Spawn implementation
    * @returns {Promise<Node>} Controller for the running daemon
    */
-  static async spawn(options, { binary = resolveBinary(), readyTimeout = DEFAULT_READY_TIMEOUT, spawnImpl } = {}) {
+  static async spawn(options, { binary = resolveBinary(), ready_timeout = DEFAULT_READY_TIMEOUT, spawn_impl } = {}) {
     validateStartOptions(options)
 
-    const runner = new ProcessRunner({ command: binary, args: toArgs('init', options), spawnImpl }).start()
-    const node = new Node(runner, { binary, spawnImpl })
+    const runner = new ProcessRunner({ command: binary, args: toArgs('init', options), spawn_impl }).start()
+    const node = new Node(runner, { binary, spawn_impl })
 
     try {
-      node.record = await node.awaitRecord(readyTimeout)
+      node.record = await node.awaitRecord(ready_timeout)
     } catch (err) {
       runner.signal('SIGTERM')
       throw err
@@ -69,13 +69,13 @@ export class Node {
    *
    * @param {Object} options - Enrollment options
    * @param {Object} [overrides={}] - Execution overrides
-   * @returns {Promise<{nodeId: string, grantPath: string}>} Approved admission
+   * @returns {Promise<{node_id: string, grant_path: string}>} Approved admission
    */
-  static async enroll(options, { binary = resolveBinary(), timeout = DEFAULT_OPERATION_TIMEOUT, spawnImpl } = {}) {
+  static async enroll(options, { binary = resolveBinary(), timeout = DEFAULT_OPERATION_TIMEOUT, spawn_impl } = {}) {
     validateStartOptions(options)
 
-    const runner = new ProcessRunner({ command: binary, args: toArgs('enroll', options), spawnImpl }).start()
-    const agent = new Node(runner, { binary, spawnImpl })
+    const runner = new ProcessRunner({ command: binary, args: toArgs('enroll', options), spawn_impl }).start()
+    const agent = new Node(runner, { binary, spawn_impl })
     const record = await agent.awaitRecord(timeout)
     const result = agent.exit
 
@@ -83,7 +83,7 @@ export class Node {
       throw runner.failure('enrollment failed')
     }
 
-    return { nodeId: record.node_id, grantPath: record.grant_path }
+    return { node_id: record.node_id, grant_path: record.grant_path }
   }
 
   // Object
@@ -95,9 +95,9 @@ export class Node {
    * @param {Object} options - Controller options
    * @param {string} options.binary - Executable path
    * @param {Object} [options.env=process.env] - Environment inherited by operations
-   * @param {Function} [options.spawnImpl] - Spawn implementation for administrative operations
+   * @param {Function} [options.spawn_impl] - Spawn implementation for administrative operations
    */
-  constructor(runner, { binary, env = process.env, spawnImpl } = {}) {
+  constructor(runner, { binary, env = process.env, spawn_impl } = {}) {
     // Verifications
     if (!(runner instanceof ProcessRunner)) {
       throw new TypeError('runner must be a ProcessRunner')
@@ -108,7 +108,7 @@ export class Node {
     this.runner = runner
     this.binary = binary
     this.env = env
-    this.spawnImpl = spawnImpl
+    this.spawn_impl = spawn_impl
     this.record = null
     this.exit = null
     this.queue = []
@@ -365,7 +365,7 @@ export class Node {
       command: this.binary,
       args: toArgs(command, options),
       env: this.env,
-      spawnImpl: this.spawnImpl
+      spawn_impl: this.spawn_impl
     }).start()
     const records = []
 
@@ -389,7 +389,7 @@ export class Node {
 // Utilities
 
 export function resolveBinary(env = process.env) {
-  return env.CLOUDFLARE_NODE_BIN || 'cloudflare-node'
+  return env.NODE_CLI_BIN || 'node-cli'
 }
 
 function withTimeout(promise, timeout, message) {

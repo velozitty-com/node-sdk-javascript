@@ -10,7 +10,7 @@ This chapter specifies how the SDK executes the binary, parses its stream, enfor
 flowchart LR
     Call["Node method"] --> Args["toArgs"]
     Args --> Runner["ProcessRunner"]
-    Runner -->|"spawn"| Binary["cloudflare-node --json"]
+    Runner -->|"spawn"| Binary["node-cli --json"]
     Binary -->|"stdout lines"| Parser["NDJSON parser"]
     Parser -->|"event"| Queue["Event queue and subscribers"]
     Parser -->|"record"| Ready["Readiness resolution"]
@@ -71,15 +71,15 @@ The SDK never sends `SIGKILL` directly. Escalation belongs to the CLI so the tim
 
 ## 3.5 Determinism and Testability
 
-The runner accepts a `spawnImpl` override, so the full controller is verifiable with a synthetic child.
+The runner accepts a `spawn_impl` override, so the full controller is verifiable with a synthetic child.
 
 ```js
-const { spawnImpl } = createFakeSpawn(() => [
+const { spawn_impl } = createFakeSpawn(() => [
   { success: true, data: { event: 'node.registered', node_id: 'nod.1' } },
   { success: true, data: { node_id: 'nod.1', status: 'ONLINE' } }
 ])
 
-const node = await Node.spawn(options, { spawnImpl })
+const node = await Node.spawn(options, { spawn_impl })
 ```
 
 | Property | Guarantee |

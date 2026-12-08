@@ -1,5 +1,5 @@
 {
-  "name": "@cloudflare-nodes/node-sdk",
+  "name": "@velozitty/node-sdk",
   "version": "1.0.0",
   "description": "Programmatic control of the compute node CLI: spawn, stream lifecycle events, query status, drain, stop, and enroll",
   "license": "MIT",
@@ -21,6 +21,6 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@cloudflare-nodes/node-cli": "file:../cli"
+    "@velozitty/node-cli": "file:../node-cli"
   }
 }

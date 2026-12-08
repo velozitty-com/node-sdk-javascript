@@ -8,12 +8,12 @@ This chapter defines the position of the SDK in the product, its package boundar
 
 ```mermaid
 flowchart TD
-    Caller["Application or orchestration layer"] --> Sdk["@cloudflare-nodes/node-sdk"]
-    Sdk -->|"spawn and signals"| Binary["cloudflare-node"]
+    Caller["Application or orchestration layer"] --> Sdk["@velozitty/node-sdk"]
+    Sdk -->|"spawn and signals"| Binary["node-cli"]
     Binary --> Edge["Cluster coordinator"]
     Binary --> Ingress["Ingress 8080"]
     Binary --> Egress["Egress 9091"]
-    Sdk -.->|"re-export"| Cli["@cloudflare-nodes/node-cli"]
+    Sdk -.->|"re-export"| Cli["@velozitty/node-cli"]
 ```
 
 | Layer | Owns | Never does |
@@ -30,10 +30,10 @@ The SDK is a thin control surface. It does not invent a parallel protocol: every
 
 | Property | Value |
 | :--- | :--- |
-| Package | `@cloudflare-nodes/node-sdk` |
+| Package | `@velozitty/node-sdk` |
 | Runtime | Node.js 20 or later |
 | Module format | ECMAScript modules |
-| Runtime dependencies | `@cloudflare-nodes/node-cli` only, resolved as a local link |
+| Runtime dependencies | `@velozitty/node-cli` only, resolved as a local link |
 | Types | Hand-written declarations in `index.d.ts` |
 | Side effects at import | None |
 
@@ -45,9 +45,9 @@ The SDK is a thin control surface. It does not invent a parallel protocol: every
 
 | Source | Precedence | Example |
 | :--- | :--- | :--- |
-| `CLOUDFLARE_NODE_BIN` | Highest | `/opt/cloudflare-nodes/bin/cloudflare-node` |
+| `NODE_CLI_BIN` | Highest | `/opt/node-cli/bin/node-cli` |
 | Explicit `binary` override | High | `Node.spawn(options, { binary })` |
-| `PATH` lookup | Default | `cloudflare-node` |
+| `PATH` lookup | Default | `node-cli` |
 
 The binary is mandatory in the environment. The SDK does not bundle the daemon, download it, or fabricate a substitute, so a missing binary surfaces as a process failure at the first operation instead of a silent no-op.
 
@@ -73,7 +73,7 @@ Schema copies live in `schema/` and are compared against the worker source by th
 | :--- | :--- | :--- |
 | **Node** | `nod.` + 27 Base62 | Worker, on handshake |
 | **Enrollment** | `enr.` + 27 Base62 | Worker, on submission |
-| **Grant** | `ngr.` + 64 hex | Worker, on approval; path returned as `grantPath` |
+| **Grant** | `ngr.` + 64 hex | Worker, on approval; path returned as `grant_path` |
 | **Event** | Dotted lowercase | CLI stream, for example `node.registered` |
 
 Event names are the only strings the SDK matches on, and they are documented in [Chapter 01](01-architecture-and-node-controller.md#16-event-catalog).

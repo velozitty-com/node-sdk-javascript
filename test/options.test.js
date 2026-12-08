@@ -5,7 +5,7 @@ import { toArgs, validateStartOptions } from '../src/options.js'
 import { AdmissionError, ProcessError, ValidationError } from '../src/errors.js'
 
 const OPTIONS = {
-  edgeUrl: 'https://edge.example.com',
+  edge_url: 'https://edge.example.com',
   module: 'checkout',
   upstream: 'http://127.0.0.1:3000',
   routes: [{ path: '/api/ping', methods: ['GET'], type: 'api', access: { public: true } }]
@@ -14,8 +14,8 @@ const OPTIONS = {
 describe('Argument serialization', () => {
   it('serializes flags, arrays, and the route manifest', () => {
     const args = toArgs('init', Object.assign({}, OPTIONS, {
-      listenPort: 8080,
-      egressPort: 9091,
+      listen_port: 8080,
+      egress_port: 9091,
       aliases: ['a.example.com', 'b.example.com'],
       provider: { type: 'hetzner', id: 'server-1' }
     }))
@@ -43,11 +43,11 @@ describe('Start option validation', () => {
 
   it('rejects incomplete option sets', () => {
     assert.throws(() => validateStartOptions(null), ValidationError)
-    assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { edgeUrl: undefined })), /edgeUrl or domain/)
+    assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { edge_url: undefined })), /edge_url or domain/)
     assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { module: '' })), /module is required/)
     assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { upstream: 'tcp://host' })), /upstream is required/)
     assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { routes: [] })), /routes must be a non-empty array/)
-    assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { listenPort: 80, egressPort: 80 })), /must differ/)
+    assert.throws(() => validateStartOptions(Object.assign({}, OPTIONS, { listen_port: 80, egress_port: 80 })), /must differ/)
   })
 })
 
@@ -56,9 +56,9 @@ describe('Error taxonomy', () => {
     assert.equal(new ValidationError('bad').code, 'VALIDATION_ERROR')
     assert.equal(new AdmissionError('refused').code, 'ADMISSION_REJECTED')
 
-    const failure = new ProcessError('stop failed', { exitCode: 2, stderr: 'conflict' })
+    const failure = new ProcessError('stop failed', { exit_code: 2, stderr: 'conflict' })
     assert.equal(failure.code, 'PROCESS_ERROR')
-    assert.equal(failure.exitCode, 2)
+    assert.equal(failure.exit_code, 2)
     assert.deepEqual(failure.toJSON(), { name: 'ProcessError', code: 'PROCESS_ERROR', message: 'stop failed' })
   })
 })

@@ -1,4 +1,4 @@
-# Deployment: `@cloudflare-nodes/node-sdk`
+# Deployment: `@velozitty/node-sdk`
 
 Operational procedure for installing the SDK, provisioning the binary, and verifying the control surface.
 
@@ -9,24 +9,24 @@ Operational procedure for installing the SDK, provisioning the binary, and verif
 | Requirement | Detail |
 | :--- | :--- |
 | **Runtime** | Node.js 20 or later |
-| **Binary** | `cloudflare-node` on `PATH`, or `CLOUDFLARE_NODE_BIN` pointing at the executable |
+| **Binary** | `node-cli` on `PATH`, or `NODE_CLI_BIN` pointing at the executable |
 | **Host** | The same Linux host the daemon supervises |
 | **Cluster access** | A grant provisioned through the CLI or the `enroll` factory |
 
-The SDK does not bundle the daemon and has no dependency other than `@cloudflare-nodes/node-cli`.
+The SDK does not bundle the daemon and has no dependency other than `@velozitty/node-cli`.
 
 ---
 
 ## 2. Installation
 
 ```bash
-npm install @cloudflare-nodes/node-sdk @cloudflare-nodes/node-cli
+npm install @velozitty/node-sdk @velozitty/node-cli
 ```
 
-The latter installs the `cloudflare-node` binary. For a monorepo checkout without registry publication:
+The latter installs the `node-cli` binary. For a monorepo checkout without registry publication:
 
 ```bash
-npm install --save file:../cloudflare-nodes/node/sdk-javascript
+npm install --save file:../node-cli/node/sdk-javascript
 ```
 
 `file:` dependencies create the local link required by the re-export in `src/index.js`.
@@ -36,13 +36,13 @@ npm install --save file:../cloudflare-nodes/node/sdk-javascript
 ## 3. Binary Provisioning
 
 ```bash
-command -v cloudflare-node
-export CLOUDFLARE_NODE_BIN=/usr/local/bin/cloudflare-node
+command -v node-cli
+export NODE_CLI_BIN=/usr/local/bin/node-cli
 ```
 
 | Resolution | Precedence |
 | :--- | :--- |
-| `CLOUDFLARE_NODE_BIN` | Highest |
+| `NODE_CLI_BIN` | Highest |
 | `Node.spawn(options, { binary })` | High |
 | `PATH` lookup | Default |
 
@@ -53,10 +53,10 @@ A missing binary surfaces as `ProcessError` with the spawn failure as its cause.
 ## 4. First Run
 
 ```js
-import { Node } from '@cloudflare-nodes/node-sdk'
+import { Node } from '@velozitty/node-sdk'
 
 const node = await Node.spawn({
-  edgeUrl: 'https://example.com',
+  edge_url: 'https://example.com',
   module: 'checkout',
   upstream: 'http://127.0.0.1:3000',
   routes: [{ path: '/api/ping', methods: ['GET'], type: 'api', access: { public: true } }]
@@ -75,9 +75,9 @@ await node.stop()
 ## 5. Grant Provisioning
 
 ```js
-import { Node } from '@cloudflare-nodes/node-sdk'
+import { Node } from '@velozitty/node-sdk'
 
-const { nodeId, grantPath } = await Node.enroll({
+const { node_id, grant_path } = await Node.enroll({
   domain: 'example.com',
   module: 'checkout',
   upstream: 'http://127.0.0.1:3000',
@@ -85,7 +85,7 @@ const { nodeId, grantPath } = await Node.enroll({
 })
 ```
 
-The operator approves the ticket on the edge, the CLI writes the grant at mode `0600`, and `nodeId` identifies the cluster record.
+The operator approves the ticket on the edge, the CLI writes the grant at mode `0600`, and `node_id` identifies the cluster record.
 
 ---
 

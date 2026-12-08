@@ -1,6 +1,6 @@
-# Node SDK (`@cloudflare-nodes/node-sdk`)
+# Node SDK (`@velozitty/node-sdk`)
 
-Programmatic control of the compute node: spawn a daemon, stream lifecycle events, query status, drain, stop, and enroll. The SDK drives the `cloudflare-node` binary and re-exports the CLI contract so consumers hold a single dependency.
+Programmatic control of the compute node: spawn a daemon, stream lifecycle events, query status, drain, stop, and enroll. The SDK drives the `node-cli` binary and re-exports the CLI contract so consumers hold a single dependency.
 
 ---
 
@@ -29,7 +29,7 @@ Option validation and serialization into the exact CLI flag grammar.
 `NodeError`, `ValidationError`, `ProcessError`, and `AdmissionError` with stable codes.
 
 ### `src/index.js`
-Public surface, including the wholesale re-export of `@cloudflare-nodes/node-cli`.
+Public surface, including the wholesale re-export of `@velozitty/node-cli`.
 
 ### `index.d.ts`
 Type declarations for every exported symbol.
@@ -39,7 +39,7 @@ Type declarations for every exported symbol.
 ## 3. Usage
 
 ```js
-import { Node } from '@cloudflare-nodes/node-sdk'
+import { Node } from '@velozitty/node-sdk'
 
 const node = await Node.spawn({
   domain: 'example.com',
